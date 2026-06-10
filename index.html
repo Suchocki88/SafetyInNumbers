@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Safety in Numbers? — Evaluating the Evidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f1e9da;--card:#f8f2e6;--ink:#23302c;--soft:#4c5d58;--teal-deep:#155350;--line:rgba(35,48,44,.18);--teal:#1f6f6b;--red:#c5462c;--gold:#c5882a;--blue:#4777a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Hanken Grotesk',system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 16% 10%,rgba(197,136,42,.06),transparent 42%),radial-gradient(circle at 88% 90%,rgba(31,111,107,.07),transparent 45%)}
+.wrap{max-width:1100px;margin:auto;padding:28px 18px 60px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:22px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal-deep);display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--red);display:inline-block}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(2rem,5vw,3.4rem);line-height:1.0;margin:0 0 10px;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--red);font-weight:500}
+.lede{max-width:800px;color:var(--soft);font-size:1.05rem;margin:0}
+.chip{display:inline-block;margin-top:14px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;color:var(--soft);font-size:.8rem;font-family:'JetBrains Mono',monospace}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+.tab{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:10px 15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.tab:hover{background:var(--card)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:18px;padding:22px;box-shadow:0 14px 32px -26px #000}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+h2{font-family:'Fraunces',Georgia,serif;margin:.1em 0 .25em;font-size:1.5rem;font-weight:600} h3{font-family:'Fraunces',Georgia,serif;margin:.2em 0 .4em;font-weight:600;font-size:1.05rem}
+.small{color:var(--soft);font-size:.92rem}
+.btn{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:12px;padding:10px 15px;font-weight:700;cursor:pointer;margin:5px 6px 5px 0;font-family:inherit;transition:.15s}
+.btn:hover{background:var(--paper)}
+.btn.solid{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.solid.gold{background:var(--gold);border-color:var(--gold)}
+.btn.solid.dark{background:var(--ink);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.arena{border:1.5px dashed var(--line);border-radius:14px;background:#fffaf0;padding:6px;margin:4px 0}
+.arena svg{width:100%;height:auto;display:block}
+.prey{transition:opacity .3s}
+.predator{transition:transform .6s ease}
+.ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--teal)}
+.sizeread{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:.92rem;background:var(--ink);color:var(--paper);padding:4px 9px;border-radius:7px;white-space:nowrap}
+.trialstat{margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:.86rem;color:var(--soft);min-height:1.2em}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:6px}
+th,td{padding:7px 9px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep);font-weight:500}
+td:first-child,th:first-child{text-align:left}
+.chart{margin-top:10px}.chart svg{width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--soft)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.note{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(31,111,107,.1);border:1.5px solid rgba(31,111,107,.32);color:#21483d;font-size:.93rem}
+/* claims */
+.claim{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:#fffaf0;margin-bottom:12px}
+.claim p.q{margin:0 0 10px;font-weight:600}
+.claim .opts{display:flex;gap:8px;flex-wrap:wrap}
+.claim .opts button{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 13px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.88rem}
+.claim .opts button:hover{border-color:var(--ink)}
+.claim.answered .opts button{cursor:default;opacity:.55}
+.claim.answered .opts button.picked.right{opacity:1;border-color:var(--teal);background:rgba(31,111,107,.12)}
+.claim.answered .opts button.picked.wrong{opacity:1;border-color:var(--red);background:rgba(197,70,44,.1)}
+.claim.answered .opts button.show-right{opacity:1;border-color:var(--teal)}
+.claim .fb{margin-top:11px;font-size:.9rem;display:none;padding:11px 13px;border-radius:11px}
+.claim .fb.show{display:block}
+.claim .fb.right{background:rgba(31,111,107,.1);border:1px solid rgba(31,111,107,.3);color:#21483d}
+.claim .fb.wrong{background:rgba(197,70,44,.08);border:1px solid rgba(197,70,44,.3);color:#6d2b24}
+/* construct + evidence */
+textarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;background:#fffaf0;padding:12px;font-family:inherit;font-size:.96rem;color:var(--ink);resize:vertical}
+.selfcheck{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.kchip{font-family:'JetBrains Mono',monospace;font-size:11px;padding:5px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--soft);background:#fffaf0;display:flex;align-items:center;gap:6px;transition:.2s}
+.kchip::before{content:"\25CB"}
+.kchip.on{border-color:var(--teal);background:rgba(31,111,107,.1);color:var(--teal-deep)}
+.kchip.on::before{content:"\25CF"}
+.evidence{display:none;margin-top:18px;border:1.5px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden}
+.evidence.show{display:block}
+.ev-head{background:var(--ink);color:var(--paper);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.ev-head h4{margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem}
+.ev-head .pbtn{background:var(--paper);color:var(--ink);border:none;border-radius:8px;padding:7px 13px;font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
+.ev-body{padding:16px 18px;font-size:.92rem}
+.ev-body .row{margin-bottom:13px}
+.ev-body .k{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-deep);display:block;margin-bottom:4px}
+.ev-body table{margin:0}
+.ev-body .ideas{display:flex;flex-wrap:wrap;gap:6px}
+.ev-body .ideas span{font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.ev-body .ideas .yes{background:rgba(31,111,107,.1);color:var(--teal-deep);border-color:rgba(31,111,107,.35)}
+.ev-body .ideas .no{background:#fff;color:var(--soft)}
+.ev-body .resp-text{white-space:pre-wrap;background:var(--paper);border-radius:8px;padding:11px 13px;border:1px solid var(--line)}
+.ev-body .resp-text.empty{color:var(--soft);font-style:italic}
+@media print{
+  body{background:#fff;background-image:none}
+  nav.tabs,#panel-run,#panel-claims,footer,#panel-argue h2,#panel-argue>.card>p,#argPrompt,textarea,.argTools,.selfcheck{display:none!important}
+  .panel{display:block!important}.card{border:none;box-shadow:none;padding:0}
+  .evidence{display:block!important;border:1.5px solid #000}
+  .ev-head{background:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ev-head .pbtn{display:none}
+}
+footer{border-top:1.5px solid var(--ink);margin-top:24px;padding-top:16px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="eyebrow"><span class="dot"></span> Life Science · Group Behavior · Evaluating Evidence</div>
+<h1>Safety in <em>Numbers?</em></h1>
+<p class="lede">Does living in a group really help an animal survive and reproduce? Run the experiment, gather your own data, and then decide for yourself which claims the evidence actually supports — and which ones it doesn't.</p>
+<span class="chip">Evaluate the evidence for the role of group behavior on the chances of individuals and species to survive and reproduce.</span>
+</header>
+
+<nav class="tabs">
+<button class="tab" aria-selected="true" data-tab="run">1. Run the Experiment</button>
+<button class="tab" aria-selected="false" data-tab="claims">2. Evaluate the Claims</button>
+<button class="tab" aria-selected="false" data-tab="argue">3. Build Your Argument</button>
+</nav>
+
+<!-- ===== TAB 1 ===== -->
+<section class="panel active" id="panel-run">
+<div class="grid">
+<div class="card">
+<h2>The experiment</h2>
+<p class="small">Set how many prey live together in a group, then release the predator. Predation is partly luck, so run <b>one trial</b> to see the randomness — and <b>many trials</b> to see the real pattern.</p>
+<div class="arena">
+<svg id="arena" viewBox="0 0 700 300" aria-label="Predator and prey arena">
+  <rect x="0" y="0" width="700" height="300" fill="none"/>
+  <g id="preyLayer"></g>
+  <g id="predator" class="predator" transform="translate(680,150)">
+    <path d="M0,0 L34,-15 L26,0 L34,15 Z" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/>
+    <circle cx="6" cy="-4" r="2.2" fill="#fff"/>
+  </g>
+</svg>
+</div>
+<div class="ctrl-row">
+<span class="sizeread" id="sizeRead">Group size: 1</span>
+<input type="range" id="sizeSlider" min="1" max="20" value="1">
+</div>
+<div>
+<button class="btn solid" id="run1">Run 1 trial</button>
+<button class="btn solid gold" id="run20">Run 20 trials</button>
+<button class="btn solid dark" id="resetData">Reset all data</button>
+</div>
+<div class="trialstat" id="trialStat"></div>
+</div>
+
+<div class="card">
+<h2>Your data</h2>
+<p class="small">Test several different group sizes to build the dataset you'll evaluate.</p>
+<table id="dataTable"><thead><tr><th>Group size</th><th>Trials</th><th>Survived</th><th>Food / indiv.</th><th>Offspring / indiv.</th></tr></thead><tbody id="dataBody"></tbody></table>
+<div class="chart"><svg id="chart" viewBox="0 0 340 200" aria-label="Chart of outcomes by group size"></svg></div>
+<div class="legend">
+<span><i style="background:var(--teal)"></i> survival %</span>
+<span><i style="background:var(--gold)"></i> food per individual</span>
+<span><i style="background:var(--red)"></i> offspring per individual</span>
+</div>
+<p class="small" style="margin-top:6px">Lines are scaled 0–100 to compare their <i>shapes</i>; exact values are in the table.</p>
+<div class="note" id="dataNote">Run some trials at two or more group sizes, and a summary of your data will appear here.</div>
+</div>
+</div>
+</section>
+
+<!-- ===== TAB 2 ===== -->
+<section class="panel" id="panel-claims">
+<div class="card">
+<h2>Which claims does the evidence support?</h2>
+<p class="small">For each claim, decide what <i>your data from Tab 1</i> can actually show. (Run the experiment first if you haven't.) There isn't always a clean yes or no.</p>
+<div id="claimList"></div>
+</div>
+</section>
+
+<!-- ===== TAB 3 ===== -->
+<section class="panel" id="panel-argue">
+<div class="card">
+<h2>Build your argument</h2>
+<p id="argPrompt"><b>Claim to evaluate:</b> “Living in a group improves an animal's chances to survive and reproduce.” Using the evidence you generated, how well does this claim hold up? Say where it's supported, where it breaks down, and what the limits of your evidence are.</p>
+<textarea id="argument" placeholder="State your judgment of the claim. Back it with specific numbers from your data. Note the trade-off you found, and the limits of the evidence (it's a model; trials are random)..."></textarea>
+<div class="selfcheck" id="argcheck"></div>
+<div class="argTools"><button class="btn solid gold" id="evidenceBtn" style="border-radius:12px">Create printable evidence</button></div>
+<div class="evidence" id="evidenceOut"></div>
+</div>
+</section>
+
+<footer><b>Teacher note:</b> An evidence-evaluation activity, not an explainer. Students generate their own data (survival rises with group size, but food per individual falls, so reproduction peaks at an intermediate size), then judge claims against it — including a "for the good of the species" claim the data cannot support and a single-trial claim that fails on sample size. The simulation is an idealized model; pair with a real-world dataset if you want students to evaluate non-simulated evidence too.</footer>
+</div>
+
+<script>
+function qs(x){return document.querySelector(x)} function qsa(x){return [...document.querySelectorAll(x)]}
+function escapeHTML(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+qsa('.tab').forEach(t=>t.onclick=()=>{qsa('.tab').forEach(x=>x.setAttribute('aria-selected','false'));t.setAttribute('aria-selected','true');qsa('.panel').forEach(p=>p.classList.remove('active'));qs('#panel-'+t.dataset.tab).classList.add('active')});
+
+/* ===== model ===== */
+const K=4;
+function surviveP(n){return 0.40 + 0.50*(1-Math.exp(-(n-1)/4));}
+function foodP(n){return 1/(1+(n-1)/6);}
+function runTrial(n){
+  let survivors=0, offspring=0, caught=[], sp=surviveP(n), fp=foodP(n);
+  for(let i=0;i<n;i++){
+    if(Math.random()<sp){survivors++; let e=K*fp; let off=Math.floor(e)+(Math.random()<(e-Math.floor(e))?1:0); offspring+=off;}
+    else caught.push(i);
+  }
+  return {n,survivors,caught,offspring};
+}
+
+/* ===== data store ===== */
+let byN={}; // n -> {trials, indiv, surv, off, food}
+function record(n,t){ if(!byN[n])byN[n]={trials:0,indiv:0,surv:0,off:0,food:foodP(n)*100}; let b=byN[n]; b.trials++; b.indiv+=n; b.surv+=t.survivors; b.off+=t.offspring; }
+function sortedNs(){return Object.keys(byN).map(Number).sort((a,b)=>a-b);}
+
+/* ===== arena ===== */
+const svgNS='http://www.w3.org/2000/svg';
+const preyLayer=qs('#preyLayer'), predator=qs('#predator');
+let preyEls=[], curN=1, animating=false;
+function drawArena(n){
+  preyLayer.innerHTML=''; preyEls=[];
+  for(let i=0;i<n;i++){
+    let r=11*Math.sqrt(i), ang=i*2.399;
+    let x=300+r*Math.cos(ang), y=150+r*Math.sin(ang);
+    let g=document.createElementNS(svgNS,'g'); g.setAttribute('class','prey'); g.setAttribute('transform','translate('+x+','+y+')');
+    g.innerHTML='<circle r="9" fill="var(--teal)" stroke="var(--ink)" stroke-width="1.4"/>';
+    preyLayer.appendChild(g); preyEls.push(g);
+  }
+  predator.style.transform='translate(680px,150px)';
+}
+function markCaught(caught){
+  caught.forEach(i=>{let g=preyEls[i]; if(!g)return; g.style.opacity='.35'; g.querySelector('circle').setAttribute('fill','#c9b9a3');
+    let x=document.createElementNS(svgNS,'path'); x.setAttribute('d','M-6,-6 L6,6 M6,-6 L-6,6'); x.setAttribute('stroke','var(--red)'); x.setAttribute('stroke-width','2.2'); g.appendChild(x);});
+}
+function setSize(n){curN=n; qs('#sizeRead').textContent='Group size: '+n; drawArena(n); qs('#trialStat').textContent='';}
+qs('#sizeSlider').oninput=e=>{ if(animating)return; setSize(+e.target.value); };
+
+function run1(){
+  if(animating)return; animating=true; qs('#run1').disabled=true; qs('#run20').disabled=true;
+  drawArena(curN);
+  let t=runTrial(curN);
+  predator.style.transform='translate(370px,150px)';
+  setTimeout(()=>{ markCaught(t.caught); qs('#trialStat').textContent='This trial: '+t.survivors+' of '+curN+' survived'+(curN>1?' ('+t.offspring+' offspring total)':''); }, 660);
+  setTimeout(()=>{ predator.style.transform='translate(-60px,150px)'; }, 1200);
+  setTimeout(()=>{ record(curN,t); update(); animating=false; qs('#run1').disabled=false; qs('#run20').disabled=false; }, 1850);
+}
+function run20(){
+  if(animating)return;
+  for(let k=0;k<20;k++) record(curN,runTrial(curN));
+  drawArena(curN); qs('#trialStat').textContent='Ran 20 trials at group size '+curN+'.'; update();
+}
+qs('#run1').onclick=run1; qs('#run20').onclick=run20;
+qs('#resetData').onclick=()=>{byN={}; update(); qs('#trialStat').textContent='Data cleared.'; drawArena(curN);};
+
+/* ===== table + chart + summary ===== */
+function avgRow(n){let b=byN[n]; return {n, trials:b.trials, surv:b.surv/b.indiv*100, food:b.food, off:b.off/b.indiv};}
+function update(){
+  let ns=sortedNs(), body=qs('#dataBody'); body.innerHTML='';
+  ns.forEach(n=>{let r=avgRow(n); body.innerHTML+='<tr><td>'+n+'</td><td>'+r.trials+'</td><td>'+r.surv.toFixed(0)+'%</td><td>'+r.food.toFixed(0)+'</td><td>'+r.off.toFixed(2)+'</td></tr>';});
+  if(!ns.length) body.innerHTML='<tr><td colspan="5" class="small" style="text-align:center;color:var(--soft)">No data yet — run some trials.</td></tr>';
+  drawChart(ns);
+  // summary
+  let note=qs('#dataNote');
+  if(ns.length<2){ note.innerHTML='Run some trials at two or more group sizes, and a summary of your data will appear here.'; return; }
+  let rows=ns.map(avgRow);
+  let survUp = rows[rows.length-1].surv - rows[0].surv;
+  let foodDown = rows[0].food - rows[rows.length-1].food;
+  let peak=rows.reduce((a,b)=>b.off>a.off?b:a);
+  note.innerHTML='<b>Your data so far:</b> as group size goes from '+rows[0].n+' to '+rows[rows.length-1].n+', survival '+(survUp>3?'rose by about '+survUp.toFixed(0)+' points':'changed little')+', while food per individual '+(foodDown>3?'fell':'changed little')+'. Offspring per individual was highest at a group size of about <b>'+peak.n+'</b> — not the largest group. That trade-off is the evidence to weigh.';
+}
+function drawChart(ns){
+  let svg=qs('#chart'); svg.innerHTML='';
+  let X=n=>34+(n-1)/19*290, Y=v=>176-v/100*150;
+  function axis(){let g='<line x1="34" y1="176" x2="330" y2="176" stroke="var(--line)" stroke-width="1.4"/><line x1="34" y1="20" x2="34" y2="176" stroke="var(--line)" stroke-width="1.4"/>';
+    [0,50,100].forEach(v=>{g+='<text x="28" y="'+(Y(v)+4)+'" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="var(--soft)">'+v+'</text>';});
+    g+='<text x="182" y="196" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--soft)">group size</text>'; return g;}
+  svg.innerHTML=axis();
+  if(ns.length<1) return;
+  let rows=ns.map(avgRow);
+  let maxOff=Math.max(2,...rows.map(r=>r.off));
+  function series(getter,color,dash){
+    let pts=rows.map(r=>X(r.n)+','+Y(getter(r)));
+    if(rows.length>1) svg.innerHTML+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.4"'+(dash?' stroke-dasharray="4 4"':'')+'/>';
+    rows.forEach(r=>{svg.innerHTML+='<circle cx="'+X(r.n)+'" cy="'+Y(getter(r))+'" r="3.6" fill="'+color+'"/>';});
+  }
+  series(r=>r.surv,'var(--teal)',false);
+  series(r=>r.food,'var(--gold)',false);
+  series(r=>r.off/maxOff*100,'var(--red)',true);
+}
+
+/* ===== TAB 2 claims ===== */
+const CLAIMS=[
+  {q:'In this model, living in a larger group raises an individual\u2019s chance of surviving the predator.',correct:'sup',
+   fb:{sup:'Right \u2014 supported. Your survival column climbs as group size grows. More eyes spot the predator, and any one individual is less likely to be the one caught.',
+       other:'Look again at the survival column in your data \u2014 it rises with group size. This one is supported by the evidence.'}},
+  {q:'Bigger groups are always better for passing on genes.',correct:'not',
+   fb:{not:'Right \u2014 not supported. Your offspring-per-individual values peak at an intermediate group size and then fall, because food per individual drops in big groups. Surviving isn\u2019t enough; you also need energy to reproduce.',
+       other:'Check offspring per individual in your data \u2014 it peaks at a middle group size, not the biggest one. The word "always" makes this claim too strong.'}},
+  {q:'Animals form groups for the good of the species.',correct:'not',
+   fb:{not:'Right \u2014 the evidence doesn\u2019t support this. The model only ever tracks how individuals do. "For the good of the species" is an intention; data can\u2019t show intention. What the evidence does show is that grouping can raise an individual\u2019s own survival and reproduction \u2014 and that alone is enough for natural selection to favor it.',
+       other:'This is the trap. Your data only measures individual survival and reproduction \u2014 never a species deciding anything. The evidence can\u2019t support a claim about acting "for the species."'}},
+  {q:'Living in a group has no downsides.',correct:'not',
+   fb:{not:'Right \u2014 not supported. Food per individual fell as groups grew. That competition is a real cost, which is exactly why the biggest group isn\u2019t the best for reproduction.',
+       other:'Look at food per individual as group size increases \u2014 it drops. That is a downside, so this claim isn\u2019t supported.'}},
+  {q:'After running just one trial with a solitary animal, you can conclude that solitary animals usually die.',correct:'ne',
+   fb:{ne:'Right \u2014 not enough evidence. A single trial is mostly luck. You need many trials to see a reliable average. This is about evidence quality, not biology.',
+       other:'One trial is random \u2014 you can\u2019t draw a conclusion from it. Run many trials and compare the averages. This is a sample-size problem.'}}
+];
+const LABELS={sup:'Supported',not:'Not supported',ne:'Not enough evidence'};
+function buildClaims(){
+  let host=qs('#claimList'); host.innerHTML='';
+  CLAIMS.forEach((c,idx)=>{
+    let div=document.createElement('div'); div.className='claim';
+    div.innerHTML='<p class="q">'+(idx+1)+'. '+c.q+'</p><div class="opts">'+
+      ['sup','not','ne'].map(k=>'<button data-k="'+k+'">'+LABELS[k]+'</button>').join('')+
+      '</div><div class="fb"></div>';
+    div.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+      if(div.classList.contains('answered'))return;
+      div.classList.add('answered');
+      let k=b.dataset.k, right=(k===c.correct), fb=div.querySelector('.fb');
+      b.classList.add('picked', right?'right':'wrong');
+      if(!right) div.querySelector('.opts button[data-k="'+c.correct+'"]').classList.add('show-right');
+      fb.className='fb show '+(right?'right':'wrong');
+      fb.innerHTML=right?c.fb[c.correct]:c.fb.other;
+    });
+    host.appendChild(div);
+  });
+}
+buildClaims();
+
+/* ===== TAB 3 argument + evidence ===== */
+const KEY_GROUPS=[
+  ['cites data',['data','evidence','trial','trials','survival','%','percent','average','offspring','number','results']],
+  ['survival',['surviv']],
+  ['reproduction',['reproduc','offspring','genes','pass','breed']],
+  ['a cost / trade-off',['cost','trade','food','competition','crowd','downside','disease']],
+  ['limits of evidence',['limit','more trials','sample','random','luck','model','can\u2019t tell','cannot tell','only a model']]
+];
+function ideasCoverage(t){return KEY_GROUPS.map(g=>[g[0],g[1].some(w=>t.includes(w))])}
+function renderArgcheck(){let t=(qs('#argument').value||'').toLowerCase(),host=qs('#argcheck');host.innerHTML='';ideasCoverage(t).forEach(([l,on])=>{let c=document.createElement('span');c.className='kchip'+(on?' on':'');c.textContent=l;host.appendChild(c);});}
+qs('#argument').addEventListener('input',renderArgcheck);
+
+function dataTableHTML(){
+  let ns=sortedNs(); if(!ns.length) return '<span style="color:var(--soft);font-style:italic">No data collected.</span>';
+  let rows=ns.map(n=>{let r=avgRow(n);return '<tr><td>'+n+'</td><td>'+r.trials+'</td><td>'+r.surv.toFixed(0)+'%</td><td>'+r.food.toFixed(0)+'</td><td>'+r.off.toFixed(2)+'</td></tr>';}).join('');
+  return '<table><thead><tr><th>Group</th><th>Trials</th><th>Survived</th><th>Food/ind.</th><th>Offspring/ind.</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+qs('#evidenceBtn').onclick=()=>{
+  let arg=qs('#argument').value.trim();
+  let ideasHtml=ideasCoverage(arg.toLowerCase()).map(([l,on])=>'<span class="'+(on?'yes':'no')+'">'+(on?'\u2713 ':'\u25CB ')+l+'</span>').join('');
+  let stamp=new Date().toLocaleString();
+  qs('#evidenceOut').innerHTML=
+    '<div class="ev-head"><h4>Student Evidence &amp; Argument</h4><button class="pbtn" onclick="window.print()">\u23B7 Print / Save PDF</button></div>'+
+    '<div class="ev-body">'+
+    '<div class="row"><span class="k">Standard</span>Evaluate the evidence for the role of group behavior on the chances of individuals and species to survive and reproduce.</div>'+
+    '<div class="row"><span class="k">Evidence the student generated</span>'+dataTableHTML()+'</div>'+
+    '<div class="row"><span class="k">Claim evaluated</span>\u201CLiving in a group improves an animal\u2019s chances to survive and reproduce.\u201D</div>'+
+    '<div class="row"><span class="k">Student\u2019s argument</span><div class="resp-text '+(arg?'':'empty')+'">'+(arg?escapeHTML(arg):'No argument written yet.')+'</div></div>'+
+    '<div class="row"><span class="k">Argument elements present</span><div class="ideas">'+ideasHtml+'</div></div>'+
+    '<div class="row" style="margin:0"><span class="k">Generated</span><span style="color:var(--soft)">'+stamp+'</span></div>'+
+    '</div>';
+  qs('#evidenceOut').classList.add('show');
+  qs('#evidenceOut').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+
+/* init */
+setSize(1); update(); renderArgcheck();
+</script>
+</body>
+</html>
